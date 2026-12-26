@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIRYO MANZ | Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow: #ffd600;
+      --yellow-bright: #ffe566;
+      --yellow-dim: #c9a800;
+      --bg: #0a0a08;
+      --bg-card: #12120e;
+      --text: #f5f5f0;
+      --text-muted: #a8a890;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor {
+      width: 12px;
+      height: 12px;
+      background: var(--yellow);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: difference;
+      transition: transform 0.15s ease;
+    }
+    .cursor-follower {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--yellow);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.25s ease, width 0.2s, height 0.2s;
+    }
+    .cursor.active {
+      transform: scale(2.2);
+    }
+    .cursor-follower.active {
+      width: 55px;
+      height: 55px;
+      background: rgba(255, 214, 0, 0.08);
+    }
+
+    /* Background particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: var(--yellow);
+      border-radius: 50%;
+      opacity: 0.35;
+      animation: float linear infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 0.4; }
+      90% { opacity: 0.2; }
+      100% { transform: translateY(-20vh) scale(1); opacity: 0; }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1.4rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      background: rgba(10, 10, 8, 0.75);
+      border-bottom: 1px solid rgba(255, 214, 0, 0.12);
+      transition: padding 0.3s;
+    }
+    nav.scrolled {
+      padding: 0.9rem 3rem;
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 3px;
+      color: var(--yellow);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      position: relative;
+      transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--yellow);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover {
+      color: var(--yellow);
+    }
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* Sections */
+    section {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding: 7rem 3rem 5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Hero */
+    #hero {
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero-content {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .greeting {
+      font-size: 1rem;
+      letter-spacing: 6px;
+      color: var(--yellow);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(3.2rem, 9vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, var(--yellow-bright), var(--yellow), #ffaa00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.4s forwards;
+      text-shadow: 0 0 60px rgba(255, 214, 0, 0.25);
+    }
+    .tagline {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+      font-weight: 300;
+      letter-spacing: 1px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.7s forwards;
+    }
+    .hero-btns {
+      margin-top: 3rem;
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.9s 1s forwards;
+    }
+    .btn {
+      padding: 0.95rem 2.2rem;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.35s ease;
+      border-radius: 4px;
+    }
+    .btn-primary {
+      background: var(--yellow);
+      color: #111;
+    }
+    .btn-primary:hover {
+      background: var(--yellow-bright);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(255, 214, 0, 0.35);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--yellow);
+      border: 1.5px solid var(--yellow);
+    }
+    .btn-outline:hover {
+      background: rgba(255, 214, 0, 0.1);
+      transform: translateY(-3px);
+    }
+    /* Ripple effect */
+    .btn .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes ripple {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* About */
+    #about {
+      background: linear-gradient(180deg, var(--bg) 0%, #0f0f0b 100%);
+    }
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      color: var(--yellow);
+      margin-bottom: 2.5rem;
+      position: relative;
+      display: inline-block;
+    }
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 60px;
+      height: 3px;
+      background: var(--yellow);
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 4rem;
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .about-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 214, 0, 0.15);
+      border-radius: 12px;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s, box-shadow 0.4s;
+    }
+    .about-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(255, 214, 0, 0.12);
+    }
+    .about-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+    }
+    .about-text p {
+      color: var(--text-muted);
+      line-height: 1.85;
+      margin-bottom: 1.2rem;
+      font-size: 1.05rem;
+    }
+    .about-text strong {
+      color: var(--yellow);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .stat {
+      text-align: center;
+      padding: 1.2rem;
+      background: rgba(255, 214, 0, 0.05);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 214, 0, 0.1);
+    }
+    .stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      color: var(--yellow);
+      font-weight: 700;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+      letter-spacing: 1px;
+    }
+
+    /* Skills */
+    #skills {
+      background: #0c0c09;
+    }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.8rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .skill-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 214, 0, 0.12);
+      border-radius: 10px;
+      padding: 1.8rem;
+      transition: all 0.35s ease;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    .skill-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .skill-card:hover {
+      border-color: var(--yellow);
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 15px 35px rgba(255, 214, 0, 0.15);
+    }
+    .skill-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: var(--yellow);
+    }
+    .skill-card h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      margin-bottom: 0.6rem;
+      color: var(--yellow-bright);
+    }
+    .skill-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.1rem;
+    }
+    .tag {
+      background: rgba(255, 214, 0, 0.1);
+      color: var(--yellow);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Projects / Coding Base */
+    #base {
+      background: linear-gradient(180deg, #0c0c09, var(--bg));
+    }
+    .code-block {
+      background: #0d0d0a;
+      border: 1px solid rgba(255, 214, 0, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      max-width: 900px;
+      margin: 0 auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .code-header {
+      background: rgba(255, 214, 0, 0.08);
+      padding: 0.8rem 1.2rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 214, 0, 0.15);
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+    .code-title {
+      margin-left: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    pre {
+      padding: 1.8rem;
+      overflow-x: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: #e0e0d0;
+    }
+    .code-keyword { color: #ff9d00; }
+    .code-string { color: #a8e6a1; }
+    .code-comment { color: #6a6a55; }
+    .code-func { color: var(--yellow); }
+
+    /* Contact */
+    #contact {
+      text-align: center;
+      min-height: 70vh;
+    }
+    .contact-text {
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+    .socials {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .social {
+      width: 55px;
+      height: 55px;
+      border: 1.5px solid rgba(255, 214, 0, 0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--yellow);
+      font-size: 1.3rem;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .social:hover {
+      background: var(--yellow);
+      color: #111;
+      transform: translateY(-5px) rotate(8deg);
+      box-shadow: 0 10px 25px rgba(255, 214, 0, 0.3);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(255, 214, 0, 0.1);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 800px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      section { padding: 5rem 1.5rem 3rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Custom Cursor -->
+  <div class="cursor"></div>
+  <div class="cursor-follower"></div>
+
+  <!-- Particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <a href="#hero" class="logo">KIRYO</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#base">Code Base</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-content">
+      <p class="greeting">HELLO, I AM</p>
+      <h1 class="name">KIRYO MANZ</h1>
+      <p class="tagline">Full-Stack Developer • Creative Coder • Digital Craftsman</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="scrollToSection('about')">Explore</button>
+        <button class="btn btn-outline" onclick="scrollToSection('contact')">Get in Touch</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="about-grid">
+      <div class="about-card reveal">
+        <h2 class="section-title">Who I Am</h2>
+        <div class="about-text">
+          <p>
+            Saya adalah <strong>KIRYO MANZ</strong>, seorang developer yang fokus pada pembuatan pengalaman digital yang bersih, cepat, dan punya karakter.
+          </p>
+          <p>
+            Saya percaya kode yang bagus tidak hanya berfungsi, tapi juga terasa <strong>hidup</strong>. Setiap baris kode adalah bagian dari seni.
+          </p>
+          <p>
+            Dari frontend yang halus hingga backend yang solid — saya membangun sesuatu yang orang ingin pakai lagi.
+          </p>
+        </div>
+      </div>
+      <div class="reveal" style="transition-delay: 0.15s">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-num" data-target="50">0</div>
+            <div class="stat-label">PROJECTS</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" data-target="4">0</div>
+            <div class="stat-label">YEARS</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" data-target="12">0</div>
+            <div class="stat-label">TECH STACK</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills">
+    <h2 class="section-title reveal" style="text-align:center;display:block;margin:0 auto 3rem">Skills & Stack</h2>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-icon">⚡</div>
+        <h3>Frontend</h3>
+        <p>Membangun interface yang responsif, animatif, dan punya feel premium.</p>
+        <div class="skill-tags">
+          <span class="tag">HTML5</span>
+          <span class="tag">CSS3</span>
+          <span class="tag">JavaScript</span>
+          <span class="tag">React</span>
+          <span class="tag">Next.js</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🛠️</div>
+        <h3>Backend</h3>
+        <p>API solid, autentikasi, database, dan logic yang bersih.</p>
+        <div class="skill-tags">
+          <span class="tag">Node.js</span>
+          <span class="tag">Express</span>
+          <span class="tag">MongoDB</span>
+          <span class="tag">PostgreSQL</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🎨</div>
+        <h3>UI / Motion</h3>
+        <p>Detail kecil yang membuat website terasa premium dan hidup.</p>
+        <div class="skill-tags">
+          <span class="tag">GSAP</span>
+          <span class="tag">Framer</span>
+          <span class="tag">CSS Anim</span>
+          <span class="tag">Canvas</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🚀</div>
+        <h3>Tools & Deploy</h3>
+        <p>Workflow modern dan deployment yang cepat.</p>
+        <div class="skill-tags">
+          <span class="tag">Git</span>
+          <span class="tag">Vercel</span>
+          <span class="tag">Docker</span>
+          <span class="tag">Figma</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Code Base -->
+  <section id="base">
+    <h2 class="section-title reveal" style="text-align:center;display:block;margin:0 auto 2.5rem">Coding Philosophy</h2>
+    <div class="code-block reveal">
+      <div class="code-header">
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+        <span class="code-title">kiryo.js — core mindset</span>
+      </div>
+      <pre><code><span class="code-comment">// KIRYO MANZ — Coding Principle</span>
+<span class="code-keyword">const</span> developer = {
+  name: <span class="code-string">"KIRYO MANZ"</span>,
+  style: <span class="code-string">"clean • fast • intentional"</span>,
+  focus: [<span class="code-string">"user experience"</span>, <span class="code-string">"performance"</span>, <span class="code-string">"craft"</span>],
+  
+  <span class="code-func">build</span>() {
+    <span class="code-keyword">return</span> <span class="code-string">"Something people remember"</span>;
+  },
+  
+  <span class="code-func">belief</span>() {
+    <span class="code-comment">// Code is not just logic</span>
+    <span class="code-comment">// It's how we express ideas</span>
+    <span class="code-keyword">return</span> <span class="code-string">"Make it feel alive"</span>;
+  }
+};
+
+<span class="code-comment">// Always shipping. Always learning.</span>
+console.log(developer.build());</code></pre>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2 class="section-title reveal" style="text-align:center;display:block;margin:0 auto 1.5rem">Let's Connect</h2>
+    <p class="contact-text reveal">
+      Punya ide project? Atau cuma mau ngobrol soal code & design?  
+      Langsung hit me up.
+    </p>
+    <div class="socials reveal">
+      <a href="#" class="social" title="GitHub">⌘</a>
+      <a href="#" class="social" title="Twitter / X">𝕏</a>
+      <a href="#" class="social" title="Instagram">◈</a>
+      <a href="#" class="social" title="Email">✉</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 KIRYO MANZ — Built with intention</p>
+  </footer>
+
+  <script>
+    // ===== Custom Cursor =====
+    const cursor = document.querySelector('.cursor');
+    const follower = document.querySelector('.cursor-follower');
+    let mouseX = 0, mouseY = 0;
+    let followerX = 0, followerY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursor.style.left = mouseX - 6 + 'px';
+      cursor.style.top = mouseY - 6 + 'px';
+    });
+
+    function animateFollower() {
+      followerX += (mouseX - followerX) * 0.15;
+      followerY += (mouseY - followerY) * 0.15;
+      follower.style.left = followerX - 18 + 'px';
+      follower.style.top = followerY - 18 + 'px';
+      requestAnimationFrame(animateFollower);
+    }
+    animateFollower();
+
+    document.querySelectorAll('a, button, .skill-card, .social').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.classList.add('active');
+        follower.classList.add('active');
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.classList.remove('active');
+        follower.classList.remove('active');
+      });
+    });
+
+    // ===== Particles =====
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 35; i++) {
+      const p = document.createElement('div');
+      p.classList.add('particle');
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (8 + Math.random() * 12) + 's';
+      p.style.animationDelay = Math.random() * 8 + 's';
+      p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+      particlesContainer.appendChild(p);
+    }
+
+    // ===== Navbar scroll =====
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // ===== Smooth scroll helper =====
+    function scrollToSection(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ===== Button Ripple =====
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = e.clientX - rect.left - size / 2 + 'px';
+        ripple.style.top = e.clientY - rect.top - size / 2 + 'px';
+        this.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+      });
+    });
+
+    // ===== Reveal on scroll =====
+    const reveals = document.querySelectorAll('.reveal');
+    const skillCards = document.querySelectorAll('.skill-card');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          if (entry.target.classList.contains('skill-card')) {
+            entry.target.classList.add('visible');
+          }
+        }
+      });
+    }, { threshold: 0.15 });
+
+    reveals.forEach(el => observer.observe(el));
+    skillCards.forEach((card, i) => {
+      card.style.transitionDelay = (i * 0.1) + 's';
+      observer.observe(card);
+    });
+
+    // ===== Counter Animation =====
+    const counters = document.querySelectorAll('.stat-num');
+    let counted = false;
+
+    const counterObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !counted) {
+        counted = true;
+        counters.forEach(counter => {
+          const target = +counter.getAttribute('data-target');
+          let current = 0;
+          const increment = target / 50;
+          const update = () => {
+            current += increment;
+            if (current < target) {
+              counter.textContent = Math.ceil(current);
+              requestAnimationFrame(update);
+            } else {
+              counter.textContent = target + '+';
+            }
+          };
+          update();
+        });
+      }
+    }, { threshold: 0.5 });
+
+    if (counters.length) counterObserver.observe(counters[0].parentElement.parentElement);
+  </script>
+</body>
+</html>
